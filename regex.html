@@ -1,11 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-     <meta charset="UTF-8">
-     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        
-     <title>Registration Form</title>
-     <style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registration Form</title>
+    <style>
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f4f4;
@@ -27,14 +26,16 @@
         }
         input[type="text"],
         input[type="email"],
-        input[type="password"] {
+        input[type="url"],
+        input[type="tel"],
+        input[type="time"] {
             width: 100%;
             padding: 10px;
             margin-bottom: 20px;
             border: 1px solid #ccc;
             border-radius: 4px;
         }
-        input[type="submit"] {
+        button {
             background-color: #28a745;
             color: white;
             padding: 10px 15px;
@@ -42,21 +43,125 @@
             border-radius: 4px;
             cursor: pointer;
         }
-        input[type="check"]:hover {
+        button:hover {
             background-color: #218838;
         }
-     </style>
-     </head>
-     <body>
-        <header>
-            <h1>Registration form</h1>
-        </header>
-        <form action=" " method="post">
-            <input type="email" id="email" name="email" required placeholder="Enter your email"><br>
-            <input type="URLs" id="url" name="url" required placeholder="Enter your website URL"><br>
-            <input type="phone" id="phone" name="phone" required placeholder="Enter your phone number"><br>
-            <input type="time" id="time" name="time" required placeholder="Enter time 12-hour format"><br>
-            <button type="Check">check</button>
-     </body>
-     </html>
-   
+        .result-box {
+            margin: 20px auto;
+            max-width: 400px;
+            padding: 15px;
+            border-radius: 5px;
+        }
+        .high-risk { background-color: #f8d7da; }
+        .medium-risk { background-color: #fff3cd; }
+        .low-risk { background-color: #d1ecf1; }
+        .summary, .no-issues {
+            text-align: center;
+            margin-top: 20px;
+        }
+        ul {
+            padding-left: 20px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Registration Form</h1>
+    </header>
+    <form id="registrationForm">
+        <input type="email" id="email" name="email" required placeholder="Enter your email"><br>
+        <input type="url" id="url" name="url" required placeholder="Enter your website URL"><br>
+        <input type="tel" id="phone" name="phone" required placeholder="Enter your phone number"><br>
+        <input type="text" id="time" name="time" required placeholder="Enter time (e.g., 09:30 AM)"><br>
+        <button type="submit">Check</button>
+    </form>
+
+    <div id="results"></div>
+
+    <script>
+        document.getElementById("registrationForm").addEventListener("submit", function (e) {
+            e.preventDefault();
+            checkFormInputs();
+        });
+
+        function checkFormInputs() {
+            const email = document.getElementById('email').value;
+            const url = document.getElementById('url').value;
+            const phone = document.getElementById('phone').value;
+            const time = document.getElementById('time').value;
+
+            const patterns = {
+                emails: /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g,
+                urls: /\bhttps?:\/\/[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?:\/[^\s]*)?\b/g,
+                phones: /\b(\(?\d{3}\)?[-.\s]?)\d{3}[-.\s]?\d{4}\b/g,
+                time: /\b((1[0-2]|0?[1-9]):[0-5][0-9]\s?(AM|PM))\b|\b((2[0-3]|[01]?[0-9]):[0-5][0-9])\b/gi
+            };
+
+            const values = {
+                emails: email,
+                urls: url,
+                phones: phone,
+                time: time
+            };
+
+            let foundItems = {};
+            let totalFound = 0;
+
+            for (let type in patterns) {
+                const matches = values[type].match(patterns[type]) || [];
+                if (matches.length > 0) {
+                    foundItems[type] = matches;
+                    totalFound += matches.length;
+                }
+            }
+
+            showResults(foundItems, totalFound);
+        }
+
+        function showResults(items, total) {
+            const results = document.getElementById('results');
+            if (total === 0) {
+                results.innerHTML = '<div class="no-issues"><h3>✓ No issues found</h3><p>All inputs look clean.</p></div>';
+                return;
+            }
+
+            let html = `<div class="summary"><h3>📋 Found ${total} pattern(s)</h3></div>`;
+
+            for (let type in items) {
+                const typeName = getTypeName(type);
+                const riskLevel = getRisk(type);
+
+                html += `
+                    <div class="result-box ${riskLevel}">
+                        <h4>${typeName} (${items[type].length})</h4>
+                        <ul>
+                            ${items[type].map(item => `<li>${item}</li>`).join('')}
+                        </ul>
+                    </div>`;
+            }
+
+            results.innerHTML = html;
+        }
+
+        function getTypeName(type) {
+            const names = {
+                emails: 'Email Address',
+                urls: 'URL',
+                phones: 'Phone Number',
+                time: 'Time Format'
+            };
+            return names[type] || type;
+        }
+
+        function getRisk(type) {
+            const risks = {
+                emails: 'medium-risk',
+                urls: 'low-risk',
+                phones: 'medium-risk',
+                time: 'low-risk'
+            };
+            return risks[type] || 'low-risk';
+        }
+    </script>
+</body>
+</html>
