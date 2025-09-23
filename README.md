@@ -18,3 +18,5 @@ Usage
      phone: 25073490223
      Time: 09:32 AM
 4. Click Check to see results
+
+git clone: https://github.com/g-teta/alu_regex_data-extraction-g-teta 
